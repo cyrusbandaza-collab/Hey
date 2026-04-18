@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>For Arwen 💖</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Georgia", serif;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #2a0a1a, #0b0b10 70%);
+  color: #fff;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+#flowers { z-index: 0; }
+#bouquet { z-index: 1; }
+#petals { z-index: 2; }
+#fireflies { z-index: 3; }
+#hearts { z-index: 4; }
+
+#lockScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  background: rgba(10, 5, 10, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+#candleBox {
+  padding: 40px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.05);
+  box-shadow: 0 0 40px rgba(255,120,180,0.25);
+}
+
+input {
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: none;
+  text-align: center;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #ff5c8a;
+  color: white;
+  cursor: pointer;
+}
+
+#main {
+  display: none;
+  position: relative;
+  z-index: 5;
+  height: 100vh;
+  text-align: center;
+  padding-top: 50px;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin: 10px 0;
+  opacity: 0;
+}
+
+.char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: rise 0.6s forwards;
+}
+
+@keyframes rise {
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="flowers"></canvas>
+<canvas id="bouquet"></canvas>
+<canvas id="petals"></canvas>
+<canvas id="fireflies"></canvas>
+<canvas id="hearts"></canvas>
+
+<div id="lockScreen">
+  <div id="candleBox">
+    <input id="password" type="password" placeholder="Enter password"/>
+    <br>
+    <button onclick="unlock()">Open</button>
+  </div>
+</div>
+
+<div id="main">
+  <h1>I love you Arwen</h1>
+  <h1>Flowers for you</h1>
+  <h1>Love, Cy</h1>
+</div>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/16/audio_12b6b1d2c6.mp3">
+</audio>
+
+<script>
+const correctPassword = "212025";
+
+/* UNLOCK */
+function unlock(){
+  const val = document.getElementById("password").value;
+
+  if(val === correctPassword){
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("main").style.display = "block";
+
+    startMusic();
+    animateText();
+    startFlowers();
+    startBouquet();
+  }
+}
+
+function startMusic(){
+  const m = document.getElementById("music");
+  m.volume = 0.4;
+  m.play().catch(()=>{});
+}
+
+function animateText(){
+  document.querySelectorAll("h1").forEach((el,i)=>{
+    const text = el.textContent;
+    el.textContent = "";
+    [...text].forEach((c,idx)=>{
+      const s = document.createElement("span");
+      s.className = "char";
+      s.textContent = c;
+      s.style.animationDelay = `${idx*0.05+i*0.6}s`;
+      el.appendChild(s);
+    });
+    el.style.opacity = 1;
+  });
+}
+
+/* 🌸 BACKGROUND FLOWERS */
+function startFlowers(){
+  const c=document.getElementById("flowers");
+  const ctx=c.getContext("2d");
+
+  c.width=innerWidth;
+  c.height=innerHeight;
+
+  const f=Array.from({length:25},()=>({
+    x:Math.random()*c.width,
+    y:Math.random()*c.height,
+    r:Math.random()*10+6,
+    t:Math.random()*Math.PI*2,
+    s:Math.random()*0.02+0.01
+  }));
+
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+
+    f.forEach(o=>{
+      o.t+=o.s;
+      o.y+=Math.sin(o.t)*0.2;
+
+      ctx.beginPath();
+      ctx.fillStyle="rgba(255,182,255,0.15)";
+      ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+/* 💐 BOQUET (FIXED: FLOWERS INSIDE WRAP) */
+function startBouquet(){
+  const c=document.getElementById("bouquet");
+  const ctx=c.getContext("2d");
+
+  c.width=innerWidth;
+  c.height=innerHeight;
+
+  let t=0;
+
+  const palette=[
+    ["#ff6fa5","#ff9cc6"],
+    ["#c77dff","#e0aaff"],
+    ["#6fa8ff","#a0c4ff"]
+  ];
+
+  function pick(){
+    return palette[Math.floor(Math.random()*palette.length)];
+  }
+
+  const flowers=Array.from({length:110},()=>{
+    const a=Math.random()*Math.PI*2;
+    const r=Math.random()*170;
+
+    return {
+      x:Math.cos(a)*r*0.85,
+      y:Math.sin(a)*r*0.55,
+      size:Math.random()*8+10,
+      depth:Math.random(),
+      color:pick(),
+      type:Math.random()>0.6?"rose":"daisy"
+    };
+  });
+
+  function petal(x,y,l,w,a,c){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(a);
+
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(w,-l/2,0,-l);
+    ctx.quadraticCurveTo(-w,-l/2,0,0);
+    ctx.fillStyle=c;
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function rose(x,y,s,c){
+    for(let i=0;i<10;i++){
+      petal(x,y,s*1.5,s*0.6,(Math.PI*2/10)*i,c[0]);
+    }
+    for(let i=0;i<6;i++){
+      petal(x,y,s*1.1,s*0.4,(Math.PI*2/6)*i,c[1]);
+    }
+  }
+
+  function daisy(x,y,s,c){
+    for(let i=0;i<14;i++){
+      petal(x,y,s*1.5,s*0.25,(Math.PI*2/14)*i,c[1]);
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+
+    const cx=c.width/2;
+    const cy=c.height*0.72;
+
+    /* shadow */
+    ctx.beginPath();
+    ctx.fillStyle="rgba(0,0,0,0.35)";
+    ctx.ellipse(cx,cy+100,200,60,0,0,Math.PI*2);
+    ctx.fill();
+
+    /* BACK WRAP */
+    const back=ctx.createLinearGradient(cx-160,cy,cx+160,cy+220);
+    back.addColorStop(0,"rgba(255,182,193,0.15)");
+    back.addColorStop(1,"rgba(160,200,255,0.15)");
+
+    ctx.fillStyle=back;
+    ctx.beginPath();
+    ctx.moveTo(cx-170,cy+20);
+    ctx.lineTo(cx+170,cy+20);
+    ctx.lineTo(cx,cy+220);
+    ctx.closePath();
+    ctx.fill();
+
+    /* STEMS (inside bouquet) */
+    flowers.forEach(f=>{
+      const x=cx+f.x;
+      const y=cy-160+f.y;
+
+      ctx.beginPath();
+      ctx.strokeStyle="rgba(46,204,113,0.5)";
+      ctx.moveTo(cx,cy+30);
+      ctx.lineTo(x,y);
+      ctx.stroke();
+    });
+
+    /* FLOWERS (INSIDE SPACE) */
+    flowers.sort((a,b)=>a.depth-b.depth);
+
+    flowers.forEach(f=>{
+      const x=cx+f.x;
+      const y=cy-160+f.y;
+
+      if(f.type==="rose") rose(x,y,f.size,f.color);
+      else daisy(x,y,f.size,f.color);
+    });
+
+    /* FRONT WRAP */
+    const front=ctx.createLinearGradient(cx-160,cy,cx+160,cy+220);
+    front.addColorStop(0,"rgba(255,182,193,0.25)");
+    front.addColorStop(1,"rgba(160,200,255,0.25)");
+
+    ctx.fillStyle=front;
+    ctx.beginPath();
+    ctx.moveTo(cx-170,cy+20);
+    ctx.lineTo(cx+170,cy+20);
+    ctx.lineTo(cx,cy+220);
+    ctx.closePath();
+    ctx.fill();
+
+    /* RIBBON */
+    ctx.fillStyle="rgba(255,80,150,0.95)";
+    ctx.beginPath();
+    ctx.arc(cx,cy+110,18,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillRect(cx-90,cy+110,180,10);
+
+    t+=0.02;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+</script>
+
+</body>
+</html>
